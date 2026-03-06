@@ -1,0 +1,102 @@
+/* Page Background */
+body{
+    background: linear-gradient(120deg,#eef2f7,#cfd9df);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Container spacing */
+.container{
+    max-width:900px;
+}
+
+/* Title */
+h1{
+    font-weight:700;
+    color:#1e293b;
+    margin-bottom:25px;
+}
+
+/* Form Card */
+form{
+    background:#ffffff;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);
+}
+
+/* Form labels */
+form label{
+    font-weight:600;
+    margin-bottom:5px;
+    color:#334155;
+}
+
+/* Textarea */
+textarea.form-control{
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+}
+
+/* File Input */
+input.form-control{
+    border-radius:8px;
+}
+
+/* Button */
+.btn-primary{
+    background:#2563eb;
+    border:none;
+    padding:10px 30px;
+    font-weight:600;
+    border-radius:8px;
+    transition:0.3s;
+}
+
+.btn-primary:hover{
+    background:#1d4ed8;
+    transform:scale(1.05);
+}
+
+/* Divider */
+hr{
+    border-top:2px solid #e2e8f0;
+}
+
+/* Table */
+.table{
+    background:white;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+}
+
+/* Table Header */
+.table th{
+    background:#2563eb !important;
+    color:white;
+    text-align:center;
+}
+
+/* Table Rows */
+.table td{
+    text-align:center;
+    padding:12px;
+}
+
+/* Hover row effect */
+.table tbody tr:hover{
+    background:#f1f5f9;
+}
+
+/* Skills column */
+.table td:nth-child(2){
+    color:#0f172a;
+    font-size:14px;
+}
+
+/* Score highlight */
+.table td:nth-child(3){
+    font-weight:bold;
+    color:#16a34a;
+    font-size:16px;
+}

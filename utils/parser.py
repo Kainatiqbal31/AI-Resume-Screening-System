@@ -1,27 +1,19 @@
-import PyPDF2
+import io
+
 import docx
+import PyPDF2
 
-def extract_text_from_pdf(file):
-    text = ""
-    reader = PyPDF2.PdfReader(file)
-    for page in reader.pages:
-        text += page.extract_text()
-    return text
-
-def extract_text_from_docx(file):
-    doc = docx.Document(file)
-    text = ""
-    for para in doc.paragraphs:
-        text += para.text
-    return text
 
 def extract_resume_text(file):
-    filename = file.filename.lower()
-
-    if filename.endswith(".pdf"):
-        return extract_text_from_pdf(file)
-
-    elif filename.endswith(".docx"):
-        return extract_text_from_docx(file)
-
-    return ""
+    """Read text from an uploaded PDF, DOCX or TXT resume."""
+    name = (file.filename or "").lower()
+    data = file.read()
+    if name.endswith(".pdf"):
+        reader = PyPDF2.PdfReader(io.BytesIO(data))
+        return "\n".join(page.extract_text() or "" for page in reader.pages)
+    if name.endswith(".docx"):
+        document = docx.Document(io.BytesIO(data))
+        return "\n".join(p.text for p in document.paragraphs)
+    if name.endswith(".txt"):
+        return data.decode("utf-8", errors="ignore")
+    raise ValueError("Unsupported file type")

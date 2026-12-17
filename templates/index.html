@@ -1,89 +1,117 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-
-<title>AI Resume Screening System</title>
-
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Resume Screening — Candidate Ranking</title>
+<meta name="description" content="Upload resumes, paste a job description and get candidates ranked by skill match and text similarity.">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-
 </head>
-
 <body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="logo">AI</span> ResumeRank</a>
+    <span class="tag">NLP · TF-IDF · Skill matching</span>
+  </div>
+</header>
 
-<div class="container mt-5">
+<main class="wrap">
+  <section class="hero">
+    <h1>Screen resumes in <span class="grad">seconds</span></h1>
+    <p>Paste a job description, upload resumes (PDF, DOCX or TXT) and get every candidate ranked with matched and missing skills.</p>
+  </section>
 
-<h1 class="text-center mb-4">AI Resume Screening & Candidate Ranking</h1>
+  {% if errors %}
+  <div class="alert" role="alert">
+    {% for e in errors %}<div>⚠ {{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
 
-<div class="card shadow p-4">
+  <section class="panel">
+    <form method="POST" enctype="multipart/form-data" id="screen">
+      <label for="jobdesc">Job description</label>
+      <textarea id="jobdesc" name="jobdesc" rows="6" placeholder="Paste the job description here...">{{ job if not sample else '' }}</textarea>
 
-<form method="POST" enctype="multipart/form-data">
+      <label>Resumes</label>
+      <label class="drop" id="drop">
+        <input type="file" name="resumes" id="files" multiple accept=".pdf,.docx,.txt">
+        <span class="ic">⬆</span>
+        <strong>Drop resumes here or click to browse</strong>
+        <small id="picked">PDF, DOCX or TXT · up to 4 MB in total</small>
+      </label>
 
-<div class="mb-3">
-<label class="form-label">Job Description</label>
+      <div class="actions">
+        <button class="btn primary" type="submit">Analyze candidates</button>
+        <button class="btn ghost" type="submit" name="sample" value="1" formnovalidate>Try with sample resumes</button>
+      </div>
+    </form>
+  </section>
 
-<textarea name="jobdesc" class="form-control" rows="5"
-placeholder="Paste the job description here..." required></textarea>
-</div>
+  {% if results %}
+  <section class="results" id="results">
+    <div class="rhead">
+      <h2>Candidate ranking</h2>
+      <span class="muted">{{ results|length }} candidate{{ 's' if results|length != 1 }} · {{ job_skills|length }} skills found in the job</span>
+    </div>
 
-<div class="mb-3">
-<label class="form-label">Upload Resumes</label>
+    {% if sample %}
+    <details class="jd" open><summary>Sample job description</summary><p>{{ job }}</p></details>
+    {% endif %}
 
-<input type="file" name="resumes" multiple class="form-control">
-</div>
+    {% if job_skills %}
+    <div class="jobskills"><span class="muted">Required skills:</span>
+      {% for s in job_skills %}<span class="chip">{{ s }}</span>{% endfor %}
+    </div>
+    {% endif %}
 
-<div class="text-center">
-<button class="btn btn-primary">Analyze Candidates</button>
-</div>
+    <ol class="list">
+    {% for r in results %}
+      <li class="cand {{ 'top' if loop.first }}" style="--d:{{ loop.index0 * 90 }}ms">
+        <div class="rank">#{{ loop.index }}</div>
+        <div class="body">
+          <div class="row1">
+            <h3>{{ r.name }}</h3>
+            <span class="verdict v{{ 1 if r.score >= 70 else 2 if r.score >= 45 else 3 }}">{{ r.verdict }}</span>
+          </div>
+          <div class="meter"><span style="--w:{{ r.score }}%"></span></div>
+          <div class="nums">
+            <span><b>{{ r.score }}%</b> overall</span>
+            <span>{{ r.coverage }}% skill coverage</span>
+            <span>{{ r.similarity }}% text similarity</span>
+          </div>
+          {% if r.matched %}<div class="chips"><span class="lbl">Matched</span>{% for s in r.matched %}<span class="chip ok">✓ {{ s }}</span>{% endfor %}</div>{% endif %}
+          {% if r.missing %}<div class="chips"><span class="lbl">Missing</span>{% for s in r.missing %}<span class="chip no">✕ {{ s }}</span>{% endfor %}</div>{% endif %}
+          {% if r.extra %}<div class="chips"><span class="lbl">Also has</span>{% for s in r.extra %}<span class="chip">{{ s }}</span>{% endfor %}</div>{% endif %}
+        </div>
+        <div class="ring" style="--p:{{ r.score }}"><span>{{ r.score }}</span></div>
+      </li>
+    {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
 
-</form>
+  <section class="how">
+    <div><b>1 · Parse</b><p>Text is extracted from PDF, DOCX and TXT resumes.</p></div>
+    <div><b>2 · Match</b><p>60+ skills are detected, including multi-word ones and common aliases.</p></div>
+    <div><b>3 · Rank</b><p>Score = 60% skill coverage + 40% TF-IDF similarity to the job.</p></div>
+  </section>
+</main>
 
-</div>
+<footer class="wrap foot">Built by Kainat Iqbal · Python, Flask, scikit-learn</footer>
 
-<hr>
-
-{% if results %}
-
-<h3 class="mt-4 text-center">Candidate Ranking</h3>
-
-<div class="table-responsive">
-
-<table class="table table-bordered table-hover">
-
-<thead>
-
-<tr>
-<th>Candidate</th>
-<th>Skills</th>
-<th>Match Score</th>
-</tr>
-
-</thead>
-
-<tbody>
-
-{% for r in results %}
-
-<tr>
-<td>{{r.name}}</td>
-<td>{{r.skills}}</td>
-<td><b>{{r.score}}%</b></td>
-</tr>
-
-{% endfor %}
-
-</tbody>
-
-</table>
-
-</div>
-
-{% endif %}
-
-</div>
-
+<script>
+const input=document.getElementById('files'),picked=document.getElementById('picked'),drop=document.getElementById('drop');
+input.addEventListener('change',()=>{const n=input.files.length;picked.textContent=n?[...input.files].map(f=>f.name).join(', '):'PDF, DOCX or TXT · up to 4 MB in total';drop.classList.toggle('has',n>0)});
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>{input.files=ev.dataTransfer.files;input.dispatchEvent(new Event('change'))});
+document.getElementById('screen').addEventListener('submit',ev=>{
+  const sample=ev.submitter&&ev.submitter.name==='sample';
+  if(!sample){const jd=document.getElementById('jobdesc').value.trim();if(!jd||!input.files.length){ev.preventDefault();alertBox(!jd?'Please paste a job description.':'Please upload at least one resume.');return}}
+  ev.submitter&&(ev.submitter.textContent='Analyzing…',ev.submitter.classList.add('busy'));
+});
+function alertBox(msg){let a=document.querySelector('.alert');if(!a){a=document.createElement('div');a.className='alert';document.querySelector('.panel').before(a)}a.textContent='⚠ '+msg}
+const res=document.getElementById('results');if(res)res.scrollIntoView({behavior:'smooth'});
+</script>
 </body>
 </html>
